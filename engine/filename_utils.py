@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from datetime import date
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -18,6 +19,8 @@ WINDOWS_RESERVED_NAMES = {
 def safe_filename_component(value: str, fallback: str = "video") -> str:
     """Return a portable filename stem safe for Windows and common filesystems."""
     value = unicodedata.normalize("NFKC", unquote(value)).strip()
+    # Windows rejects these characters and control characters; replace them
+    # before the name reaches yt-dlp/FFmpeg so every backend behaves alike.
     value = re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f]', "_", value)
     value = re.sub(r"\s+", "-", value)
     value = re.sub(r"[. ]+$", "", value)
@@ -32,6 +35,30 @@ def safe_filename_component(value: str, fallback: str = "video") -> str:
         value = f"_{value}"
 
     return value or "video"
+
+
+def filename_from_template(
+    template: str | None,
+    *,
+    title: str | None,
+    site: str | None = None,
+    media_id: str | None = None,
+    url: str = "",
+) -> str:
+    """Expand the user template and always return a safe filename stem."""
+    fallback = filename_from_url(url, title)
+    raw_template = (template or "{title}").strip() or "{title}"
+    values = {
+        "title": title or fallback,
+        "site": site or (urlparse(url).hostname or "video"),
+        "id": media_id or "",
+        "date": date.today().isoformat(),
+    }
+    try:
+        rendered = raw_template.format_map(values)
+    except (KeyError, ValueError):
+        rendered = values["title"]
+    return safe_filename_component(rendered, fallback)
 
 
 def filename_from_url(url: str, title: str | None = None) -> str:

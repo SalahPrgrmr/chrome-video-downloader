@@ -656,7 +656,11 @@ export default defineBackground(() => {
 
         let data: any;
         try {
-          data = await requestNative('analyze', { url });
+          const settings = await getSettings();
+          data = await requestNative('analyze', {
+            url,
+            cookiesFromBrowser: settings.cookiesFromBrowser || '',
+          });
         } catch (error) {
           await savePageAnalysis(url, { status: 'error', error: error instanceof Error ? error.message : String(error) });
           throw error;

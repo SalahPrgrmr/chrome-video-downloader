@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071329"/><stop offset="1" stop-color="#102b50"/></linearGradient>
+ <style>
+ .node{fill:#102746;stroke:#4d83bd;stroke-width:2;rx:16}
+ .t{fill:#fff;font:bold 22px Arial,sans-serif}
+ .s{fill:#c9d8eb;font:17px Arial,sans-serif}
+ .a{stroke:#79b8ff;stroke-width:3;fill:none;marker-end:url(#m)}
+ </style>
+ <marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3z" fill="#79b8ff"/></marker>
+</defs>
+<rect width="1200" height="420" rx="22" fill="url(#bg)"/>
+<text x="600" y="48" text-anchor="middle" class="t" font-size="28">Download workflow</text>
+<rect class="node" x="35" y="140" width="205" height="125"/><text class="t" x="137" y="185" text-anchor="middle">Open page</text><text class="s" x="137" y="220" text-anchor="middle">Detect media</text>
+<rect class="node" x="285" y="140" width="205" height="125"/><text class="t" x="387" y="185" text-anchor="middle">Prepare</text><text class="s" x="387" y="220" text-anchor="middle">Read media details</text>
+<rect class="node" x="535" y="140" width="205" height="125"/><text class="t" x="637" y="185" text-anchor="middle">Choose settings</text><text class="s" x="637" y="220" text-anchor="middle">Format · quality · path</text>
+<rect class="node" x="785" y="140" width="175" height="125"/><text class="t" x="872" y="185" text-anchor="middle">Download</text><text class="s" x="872" y="220" text-anchor="middle">Track progress</text>
+<rect class="node" x="1000" y="140" width="165" height="125"/><text class="t" x="1082" y="185" text-anchor="middle">History</text><text class="s" x="1082" y="220" text-anchor="middle">Manage files</text>
+<path class="a" d="M240 202 H275"/><path class="a" d="M490 202 H525"/><path class="a" d="M740 202 H775"/><path class="a" d="M960 202 H990"/>
+<text class="s" x="600" y="330" text-anchor="middle">The extension communicates with the local Python engine through Chrome Native Messaging.</text>
+</svg>

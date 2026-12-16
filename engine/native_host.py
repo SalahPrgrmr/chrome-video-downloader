@@ -437,7 +437,11 @@ def build_command(
     ]
 
     if action == "analyze":
-        return command + ["analyze", url]
+        cookies_browser = str(payload.get("cookiesFromBrowser", "")).strip()
+        result = command + ["analyze", url]
+        if cookies_browser:
+            result.extend(["--cookies-from-browser", cookies_browser])
+        return result
 
     if action != "download":
         raise ValueError(
@@ -492,6 +496,8 @@ def build_command(
         ("audioBitrate", "--audio-bitrate"),
         ("ffmpegLocation", "--ffmpeg-location"),
         ("tempPath", "--temp-dir"),
+        ("filenameTemplate", "--filename-template"),
+        ("cookiesFromBrowser", "--cookies-from-browser"),
     ]
 
     for key, argument in options:

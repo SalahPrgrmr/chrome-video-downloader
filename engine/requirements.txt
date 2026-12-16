@@ -1,4 +1,5 @@
 # Primary extractor and optional fallback extractors.
-yt-dlp
+yt-dlp[default]
+yt-dlp-ejs
 gallery-dl
 streamlink

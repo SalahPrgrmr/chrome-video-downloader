@@ -49,6 +49,7 @@ export interface DownloaderSettings {
   useFFmpeg: boolean;
   ffmpegPath: string;
   ffprobePath: string;
+  cookiesFromBrowser: '' | 'chrome' | 'edge' | 'firefox' | 'brave' | 'opera' | 'vivaldi';
 
   detectDirectFiles: boolean;
   detectHLS: boolean;
@@ -94,6 +95,7 @@ export const DEFAULT_SETTINGS: DownloaderSettings = {
   useFFmpeg: true,
   ffmpegPath: '',
   ffprobePath: '',
+  cookiesFromBrowser: '',
 
   detectDirectFiles: true,
   detectHLS: true,

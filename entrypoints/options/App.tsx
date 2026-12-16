@@ -536,8 +536,21 @@ function App() {
                   '{title}',
                 )}
 
+                {selectField('مصدر كوكيز تسجيل الدخول', 'cookiesFromBrowser', [
+                  { value: '', label: 'بدون كوكيز (افتراضي)' },
+                  { value: 'chrome', label: 'Google Chrome' },
+                  { value: 'edge', label: 'Microsoft Edge' },
+                  { value: 'firefox', label: 'Mozilla Firefox' },
+                  { value: 'brave', label: 'Brave' },
+                  { value: 'opera', label: 'Opera' },
+                  { value: 'vivaldi', label: 'Vivaldi' },
+                ])}
+
                 <p className="hint">
                   المتغيرات: {'{title}'} و{'{site}'} و{'{date}'} و{'{id}'}.
+                </p>
+                <p className="hint">
+                  اختر المتصفح الذي سجلت الدخول إليه لتحسين X وFacebook. تُقرأ الكوكيز محليًا فقط وقد تطلب المنصة تحققًا إضافيًا.
                 </p>
 
                 {toggle(

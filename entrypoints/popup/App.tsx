@@ -67,6 +67,8 @@ type Settings = {
   downloadPath?: string;
   tempPath?: string;
   ffmpegPath?: string;
+  filenameTemplate?: string;
+  cookiesFromBrowser?: '' | 'chrome' | 'edge' | 'firefox' | 'brave' | 'opera' | 'vivaldi';
   autoScan?: boolean;
 };
 
@@ -355,13 +357,20 @@ function App() {
           title: video.title || tabTitle || 'Video',
           mode: requestedMode,
           formatId: selectedFormat?.format_id || '',
-          quality: selectedFormat?.height ? String(selectedFormat.height) : settings.videoQuality || 'best',
+          // The selected format ID is authoritative. For unusual vertical
+          // sizes (for example X's 568px stream), use best rather than sending
+          // an unsupported preset to the native CLI.
+          quality: selectedFormat?.height && [360, 480, 720, 1080, 1440, 2160, 4320].includes(selectedFormat.height)
+            ? String(selectedFormat.height)
+            : settings.videoQuality || 'best',
           videoFormat: settings.videoFormat || 'mp4',
           audioFormat: settings.audioFormat || 'mp3',
           audioBitrate: settings.audioBitrate || '192',
           outputDir: settings.downloadPath || '',
           tempPath: settings.tempPath || '',
           ffmpegLocation: settings.ffmpegPath || '',
+          filenameTemplate: settings.filenameTemplate || '{title}',
+          cookiesFromBrowser: settings.cookiesFromBrowser || '',
         },
       });
 

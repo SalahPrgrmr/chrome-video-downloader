@@ -16,7 +16,7 @@ from fallback_downloaders import (
     download_with_gallery_dl,
     download_with_streamlink,
 )
-from filename_utils import filename_from_url
+from filename_utils import filename_from_template, filename_from_url
 
 
 YTDLP_OPTIONS = {
@@ -24,7 +24,10 @@ YTDLP_OPTIONS = {
     "noplaylist": True,
     "no_warnings": True,
     "quiet": True,
+    # Deno is yt-dlp's recommended runtime for current JavaScript challenges.
+    # Keep Node as a fallback for installations that have not bundled Deno yet.
     "js_runtimes": {
+        "deno": {},
         "node": {},
     },
     "remote_components": {
@@ -103,7 +106,10 @@ def classify_format(item: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
-def run_analysis(url: str) -> dict[str, Any]:
+def run_analysis(
+    url: str,
+    cookies_from_browser: str | None = None,
+) -> dict[str, Any]:
     url = url.strip()
 
     if not validate_url(url):
@@ -116,10 +122,14 @@ def run_analysis(url: str) -> dict[str, Any]:
         if YoutubeDL is None:
             raise RuntimeError("yt-dlp is not installed.")
 
-        with YoutubeDL({
+        analysis_options = {
             **YTDLP_OPTIONS,
             "skip_download": True,
-        }) as ydl:
+        }
+        if cookies_from_browser:
+            analysis_options["cookiesfrombrowser"] = (cookies_from_browser,)
+
+        with YoutubeDL(analysis_options) as ydl:
             metadata = ydl.extract_info(
                 url,
                 download=False,
@@ -217,16 +227,20 @@ def build_format_selector(
         if quality == "best":
             return "bestvideo"
 
-        return f"bestvideo[height<={int(quality)}]"
+        height = int(quality)
+        return f"bestvideo[height<={height}]/bestvideo"
 
     if quality == "best":
         return "bestvideo+bestaudio/best"
 
     height = int(quality)
 
+    # Some vertical X videos have heights such as 568 rather than one of the
+    # usual 360/480/720 values. Always fall back to the best available stream
+    # instead of reporting "Requested format is not available".
     return (
-        f"bestvideo[height<={height}]+bestaudio/"
-        f"best[height<={height}]"
+        f"bestvideo[height<={height}]/bestvideo+bestaudio/"
+        f"best[height<={height}]/best"
     )
 
 
@@ -241,6 +255,8 @@ def run_download(
     audio_bitrate: str = "192",
     ffmpeg_location: str | None = None,
     temp_dir: str | None = None,
+    filename_template: str | None = None,
+    cookies_from_browser: str | None = None,
 ) -> dict[str, Any]:
 
     url = url.strip()
@@ -280,7 +296,9 @@ def run_download(
         "360",
     )
 
-    if quality not in valid_qualities:
+    if quality not in valid_qualities and not (
+        quality.isdigit() and 144 <= int(quality) <= 4320
+    ):
         return {
             "ok": False,
             "error": "Unsupported video quality.",
@@ -305,14 +323,15 @@ def run_download(
         if YoutubeDL is None:
             raise RuntimeError("yt-dlp is not installed.")
 
-        with YoutubeDL({
+        analysis_options = {
             **YTDLP_OPTIONS,
             "skip_download": True,
-        }) as ydl:
-            metadata = ydl.extract_info(
-                url,
-                download=False,
-            )
+        }
+        if cookies_from_browser:
+            analysis_options["cookiesfrombrowser"] = (cookies_from_browser,)
+
+        with YoutubeDL(analysis_options) as ydl:
+            metadata = ydl.extract_info(url, download=False)
 
         if not metadata:
             raise RuntimeError("Unable to retrieve media information.")
@@ -380,7 +399,13 @@ def run_download(
             if filepath:
                 final_files.append(str(filepath))
 
-        output_name = filename_from_url(url, metadata.get("title"))
+        output_name = filename_from_template(
+            filename_template,
+            title=metadata.get("title"),
+            site=urlparse(url).hostname,
+            media_id=metadata.get("id"),
+            url=url,
+        )
         output_template = str(destination / f"{output_name}.%(ext)s")
 
         options: dict[str, Any] = {
@@ -398,7 +423,15 @@ def run_download(
             "fragment_retries": 10,
             "overwrites": False,
             "windowsfilenames": True,
+            "restrictfilenames": False,
+            "continuedl": True,
+            "retries": 20,
+            "fragment_retries": 20,
+            "concurrent_fragment_downloads": 4,
         }
+
+        if cookies_from_browser:
+            options["cookiesfrombrowser"] = (cookies_from_browser,)
 
         if ffmpeg_location:
             options["ffmpeg_location"] = ffmpeg_location
@@ -414,6 +447,8 @@ def run_download(
             options["merge_output_format"] = video_format
             options["postprocessors"] = [{
                 "key": "FFmpegVideoRemuxer",
+                # yt-dlp's public postprocessor API keeps this historical
+                # spelling for compatibility.
                 "preferedformat": video_format,
             }]
 
@@ -585,6 +620,10 @@ def main() -> None:
 
     analyze_parser = subparsers.add_parser("analyze")
     analyze_parser.add_argument("url")
+    analyze_parser.add_argument(
+        "--cookies-from-browser",
+        choices=["chrome", "edge", "firefox", "brave", "opera", "vivaldi"],
+    )
 
     download_parser = subparsers.add_parser("download")
     download_parser.add_argument("url")
@@ -605,16 +644,7 @@ def main() -> None:
     download_parser.add_argument("--format-id")
     download_parser.add_argument(
         "--quality",
-        choices=list(valid_qualities := [
-            "best",
-            "4320",
-            "2160",
-            "1440",
-            "1080",
-            "720",
-            "480",
-            "360",
-        ]),
+        metavar="QUALITY",
         default="best",
     )
     download_parser.add_argument(
@@ -633,11 +663,16 @@ def main() -> None:
         default="192",
     )
     download_parser.add_argument("--ffmpeg-location")
+    download_parser.add_argument("--filename-template", default="{title}")
+    download_parser.add_argument(
+        "--cookies-from-browser",
+        choices=["chrome", "edge", "firefox", "brave", "opera", "vivaldi"],
+    )
 
     args = parser.parse_args()
 
     if args.command == "analyze":
-        result = run_analysis(args.url)
+        result = run_analysis(args.url, args.cookies_from_browser)
     else:
         result = run_download(
             url=args.url,
@@ -650,6 +685,8 @@ def main() -> None:
             audio_bitrate=args.audio_bitrate,
             ffmpeg_location=args.ffmpeg_location,
             temp_dir=args.temp_dir,
+            filename_template=args.filename_template,
+            cookies_from_browser=args.cookies_from_browser,
         )
 
     print(
