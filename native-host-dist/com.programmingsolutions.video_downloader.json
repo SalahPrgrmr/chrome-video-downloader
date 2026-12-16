@@ -1,0 +1,9 @@
+{
+    "path":  "E:\\WWW\\downloader\\native-host-dist\\VideoDownloaderHostV2.exe",
+    "description":  "Video Downloader Native Messaging Host",
+    "name":  "com.programmingsolutions.video_downloader",
+    "allowed_origins":  [
+                            "chrome-extension://lamghjdjmpkkgljgobdjaaeefefnpenb/"
+                        ],
+    "type":  "stdio"
+}

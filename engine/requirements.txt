@@ -1,0 +1,4 @@
+# Primary extractor and optional fallback extractors.
+yt-dlp
+gallery-dl
+streamlink

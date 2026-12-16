@@ -1,0 +1,31 @@
+
+:root {
+  font-family: Arial, Tahoma, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-weight: 400;
+  background: #071329;
+  color: #edf3ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-width: 390px;
+  min-height: 500px;
+  background: #071329;
+}
+
+body {
+  direction: rtl;
+}
+
+button {
+  font: inherit;
+}
